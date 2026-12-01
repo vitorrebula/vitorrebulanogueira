@@ -9,7 +9,10 @@ const CHAT_MODEL = process.env.GEMINI_MODEL ?? 'gemini-3.8-flash'
 const FALLBACK_MODEL = process.env.GEMINI_FALLBACK_MODEL ?? 'gemini-3.5-flash-lite'
 const EMBED_MODEL = process.env.GEMINI_EMBED_MODEL ?? 'gemini-embedding-001'
 const MIN_SIMILARITY = Number(process.env.RAG_MIN_SIMILARITY ?? 0.5)
-const TOP_K = 4
+// A base é pequena e está em português: com mais trechos, perguntas em inglês também acham o certo.
+const TOP_K = 8
+// O emprego atual entra sempre: "current role" se aproxima mais dos trechos sobre vagas buscadas.
+const PINNED_TITLE_PREFIX = 'LEVTY — Engenheiro de Software'
 const MAX_INPUT_CHARS = 500
 const MAX_HISTORY = 6
 const RATE_LIMIT_PER_MIN = 10
@@ -18,6 +21,8 @@ const GLOBAL_LIMIT_PER_DAY = Number(process.env.CHAT_GLOBAL_DAILY_LIMIT ?? 800)
 const MAX_BODY_BYTES = 16_000
 const MAX_USER_TURNS = 3
 const GEMINI_TIMEOUT_MS = 10_000
+// Menor que o da resposta: no pior caso, busca, modelo principal e reserva cabem em maxDuration (60s).
+const EMBED_TIMEOUT_MS = 5_000
 const QUOTA_COOLDOWN_MS = 60_000
 
 // Códigos estáveis para o frontend decidir o que mostrar (nunca expomos o erro bruto do Gemini).
@@ -188,11 +193,19 @@ function normalize(v: number[]): number[] {
 }
 
 async function retrieve(query: string): Promise<{ chunk: KbChunk; score: number }[]> {
-  const res = await getAi().models.embedContent({
-    model: EMBED_MODEL,
-    contents: query,
-    config: { taskType: 'RETRIEVAL_QUERY', outputDimensionality: 768 },
-  })
+  const res = await withRetry(
+    () =>
+      getAi().models.embedContent({
+        model: EMBED_MODEL,
+        contents: query,
+        config: {
+          taskType: 'RETRIEVAL_QUERY',
+          outputDimensionality: 768,
+          httpOptions: { timeout: EMBED_TIMEOUT_MS },
+        },
+      }),
+    2,
+  )
   const q = normalize(res.embeddings?.[0]?.values ?? [])
   return loadKb()
     .map((chunk) => ({ chunk, score: cosine(q, chunk.embedding) }))
@@ -229,6 +242,7 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   const lang = parseLang(body)
+  let stage = 'busca'
 
   try {
     const question = turns[turns.length - 1]
@@ -238,43 +252,51 @@ export async function POST(request: Request): Promise<Response> {
     // Camada 1: sem contexto relevante, nem chama o LLM (poupa a cota gratuita).
     if (!hits.length || hits[0].score < MIN_SIMILARITY) return textResponse(REFUSAL[lang])
 
-    const context = hits.map((h) => h.chunk.text).join('\n\n---\n\n')
+    const chunks = hits.map((h) => h.chunk)
+    const pinned = loadKb().find((chunk) => chunk.title.startsWith(PINNED_TITLE_PREFIX))
+    if (pinned && !chunks.includes(pinned)) chunks.push(pinned)
+    const context = chunks.map((chunk) => chunk.text).join('\n\n---\n\n')
     const previous = turns.slice(0, -1)
     const userMessage =
       (previous.length ? `<perguntas_anteriores>\n${previous.join('\n')}\n</perguntas_anteriores>\n\n` : '') +
       `<pergunta_atual>\n${question}\n</pergunta_atual>`
 
-    const generate = (model: string, noThinking: boolean) =>
-      getAi().models.generateContent({
+    // Resposta vazia conta como falha, para tentar de novo e depois usar o modelo de reserva.
+    const generate = async (model: string, noThinking: boolean) => {
+      const res = await getAi().models.generateContent({
         model,
         contents: [{ role: 'user', parts: [{ text: userMessage }] }],
         config: {
           systemInstruction: `${SYSTEM_PROMPT}\n8. ${LANGUAGE_RULE[lang]}\n\nCONTEXTO:\n${context}`,
           temperature: 0.3,
-          maxOutputTokens: 600,
+          // Sem desligar o raciocínio, ele consome parte do limite e pode não sobrar texto.
+          maxOutputTokens: noThinking ? 600 : 2048,
           ...(noThinking && { thinkingConfig: { thinkingBudget: 0 } }),
         },
       })
+      const text = res.text?.trim()
+      if (!text) throw new Error(`Resposta vazia (${res.candidates?.[0]?.finishReason ?? 'sem motivo'})`)
+      return text
+    }
 
     // Modelo principal com retry; se continuar sobrecarregado ou sem cota, usa o de reserva
     // (a cota gratuita é por modelo).
-    let res
+    stage = 'resposta'
+    let answer: string
     try {
-      res = await withRetry(() => generate(CHAT_MODEL, true), 2)
+      answer = await withRetry(() => generate(CHAT_MODEL, true), 2)
     } catch (error) {
       const status = (error as { status?: number })?.status
       if (!FALLBACK_MODEL || ![429, 500, 503, undefined].includes(status)) throw error
       console.warn(`modelo principal falhou (${status}); usando ${FALLBACK_MODEL}`)
-      res = await withRetry(() => generate(FALLBACK_MODEL, false), 2)
+      stage = 'reserva'
+      answer = await withRetry(() => generate(FALLBACK_MODEL, false), 2)
     }
-    const answer = res.text?.trim()
-    if (!answer) throw new Error('Resposta vazia do modelo')
-
     return textResponse(answer)
   } catch (error) {
-    // Loga só status e mensagem: nada da pergunta do visitante nem objetos de erro completos.
+    // Loga só etapa, status e mensagem: nada da pergunta do visitante nem objetos de erro completos.
     const status = (error as { status?: number })?.status
-    console.error('chat error', status, error instanceof Error ? error.message.slice(0, 200) : 'desconhecido')
+    console.error('chat error', stage, status, error instanceof Error ? error.message.slice(0, 200) : 'desconhecido')
     if (status === 429) {
       quotaBlockedUntil = Date.now() + QUOTA_COOLDOWN_MS
       return fail('quota', 'Os tokens gratuitos do chat acabaram por agora.', 429)
