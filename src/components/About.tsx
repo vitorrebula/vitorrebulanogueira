@@ -4,19 +4,19 @@ import { SectionHeading } from './ui/SectionHeading'
 const VALUES = [
   {
     title: 'Qualidade técnica',
-    description: 'Código bem pensado, testado e revisado — não só código que funciona no primeiro deploy.',
+    description: 'Código testado e revisado, com atenção aos detalhes e à visão do cliente.',
   },
   {
     title: 'Autonomia',
-    description: 'Traduzir problemas complexos em soluções escaláveis, com liberdade para decidir o caminho.',
+    description: 'Do levantamento com as áreas de negócio até a solução em produção.',
   },
   {
     title: 'Aprendizado contínuo',
-    description: 'Hackathons, projetos pessoais e curiosidade genuína por tecnologias novas.',
+    description: 'Hackathons e projetos pessoais para testar tecnologias novas.',
   },
   {
     title: 'IA usada com responsabilidade',
-    description: 'Não como modismo — como parte real de como o software é construído hoje.',
+    description: 'Uso IA todos os dias, com testes e revisão antes de o código ser integrado.',
   },
 ]
 
@@ -25,21 +25,18 @@ export function About() {
     <section id="sobre" className="relative border-b border-line py-28 md:py-36">
       <div className="mx-auto max-w-7xl px-6 md:px-10">
         <div className="grid grid-cols-1 gap-16 lg:grid-cols-[0.85fr_1.15fr] lg:gap-12">
-          <SectionHeading index="01" label="Sobre" title="Do backend ao frontend, com curiosidade genuína." />
+          <SectionHeading index="01" label="Sobre" title="Do backend ao frontend, perto de quem usa." />
 
           <div className="lg:pt-2">
             <RevealItem>
               <p className="max-w-[62ch] text-base leading-relaxed text-muted md:text-lg">
-                Cursando Engenharia de Software na PUC Minas, com conclusão prevista para 2027/1, e mais
-                de 3 anos construindo produtos reais — de sistemas de logística a plataformas de simulação
-                industrial e ecossistemas jurídicos digitais. No caminho, aprendi que a parte difícil raramente é
-                escrever código: é traduzir necessidades de negócio complexas em software que realmente resolve
-                o problema.
+                Comecei a trabalhar com desenvolvimento em 2022. De lá para cá, passei por logística, simulação
+                industrial e processos jurídicos e fiscais. Trabalho com APIs REST, integrações, mensageria e
+                interfaces web, e gosto de entender o problema com quem vai usar o sistema.
               </p>
               <p className="mt-5 max-w-[62ch] text-base leading-relaxed text-muted md:text-lg">
-                Hoje, o que mais me diferencia é a atuação prática com IA aplicada ao desenvolvimento — de
-                agentes e RAG a Spec-Driven Development — sempre a serviço de qualidade técnica e impacto real,
-                nunca como modismo.
+                Estudo Engenharia de Software na PUC Minas desde 2023, com conclusão prevista para 2027/1. Moro em
+                Belo Horizonte e estou aberto a trabalho remoto, híbrido ou presencial.
               </p>
             </RevealItem>
 

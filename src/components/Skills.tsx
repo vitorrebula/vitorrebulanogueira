@@ -12,13 +12,13 @@ export function Skills() {
         <SectionHeading
           index="04"
           label="Stack"
-          title="Ferramentas para construir do zero ao produção."
+          title="Ferramentas para construir do zero à produção."
         />
       </div>
 
       <div className="mt-16 space-y-4">
-        <Marquee items={ALL_TOOLS} duration={38} />
-        <Marquee items={ALL_TOOLS} reverse duration={44} />
+        <Marquee items={ALL_TOOLS} duration={89} />
+        <Marquee items={ALL_TOOLS} reverse duration={103} />
       </div>
 
       <div className="mx-auto max-w-7xl px-6 md:px-10">

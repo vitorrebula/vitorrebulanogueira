@@ -1,10 +1,10 @@
-import { Brain, FileCode, GitMerge, UsersThree } from '@phosphor-icons/react'
-import { aiPillars, skillGroups } from '../lib/data'
-import { RevealGroup, RevealItem } from './ui/Reveal'
+import { Brain, FileCode, GitMerge, Receipt, UsersThree } from '@phosphor-icons/react'
+import { aiPillars, pipelineSteps, skillGroups } from '../lib/data'
+import { Reveal, RevealGroup, RevealItem } from './ui/Reveal'
 import { SectionHeading } from './ui/SectionHeading'
 import { SpotlightCard } from './ui/SpotlightCard'
 
-const ICONS = [UsersThree, Brain, GitMerge, FileCode]
+const ICONS = [UsersThree, Receipt, GitMerge, Brain, FileCode]
 const aiStack = skillGroups.find((group) => group.label === 'IA aplicada')?.items ?? []
 
 export function AIFocus() {
@@ -14,8 +14,8 @@ export function AIFocus() {
         <SectionHeading
           index="03"
           label="IA aplicada"
-          title="A intersecção entre engenharia sólida e IA de verdade."
-          description="Fiz parte da equipe que levou o uso de agentes de IA para o dia a dia da LEVTY, ajudando a estabelecer padrões e sugerindo novas aplicações — não para acelerar por acelerar, mas para elevar a qualidade do que entregamos."
+          title="IA no dia a dia e em produção."
+          description="Uso IA todos os dias para desenvolver, principalmente o Claude Code, e construo sistemas com agentes e modelos de linguagem."
         />
 
         <RevealGroup className="mt-16 grid grid-cols-1 gap-4 md:grid-cols-3 md:grid-rows-2">
@@ -32,6 +32,28 @@ export function AIFocus() {
               </RevealItem>
             )
           })}
+        </RevealGroup>
+
+        <Reveal className="mt-16">
+          <h3 className="text-2xl font-semibold tracking-tight text-paper md:text-3xl">
+            Pipeline multiagente de desenvolvimento
+          </h3>
+          <p className="mt-4 max-w-[62ch] text-sm leading-relaxed text-muted md:text-base">
+            Recebe um brief e acrescenta um módulo a um sistema existente. Cada agente tem o papel de alguém de um time
+            de produto e engenharia, com modelos escolhidos pelo custo-benefício de cada etapa.
+          </p>
+        </Reveal>
+
+        <RevealGroup className="mt-8 divide-y divide-line border-t border-line">
+          {pipelineSteps.map((step) => (
+            <RevealItem key={step.role} className="grid grid-cols-1 gap-2 py-5 sm:grid-cols-[1fr_2fr] sm:gap-8">
+              <div>
+                <h4 className="font-mono text-sm text-paper">{step.role}</h4>
+                {step.model && <p className="mt-1 font-mono text-xs text-accent">{step.model}</p>}
+              </div>
+              <p className="text-sm leading-relaxed text-muted">{step.task}</p>
+            </RevealItem>
+          ))}
         </RevealGroup>
 
         <RevealItem className="mt-6">

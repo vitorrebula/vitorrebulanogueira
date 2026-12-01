@@ -12,7 +12,7 @@ const MIN_DURATION = 1100
 const HOLD_DURATION = 380
 const FALLBACK_DURATION = 4000
 
-export function Loader() {
+export function Loader({ onDone }: { onDone?: () => void }) {
   const [visible, setVisible] = useState(true)
   const progress = useMotionValue(0)
   const smoothProgress = useSpring(progress, { stiffness: 60, damping: 20, mass: 0.4 })
@@ -38,6 +38,7 @@ export function Loader() {
       progress.set(100)
       window.setTimeout(() => {
         setVisible(false)
+        onDone?.()
         document.documentElement.style.overflow = ''
       }, HOLD_DURATION)
     }
@@ -59,7 +60,7 @@ export function Loader() {
       cancelAnimationFrame(raf)
       window.clearTimeout(fallback)
     }
-  }, [progress])
+  }, [progress, onDone])
 
   return (
     <AnimatePresence>

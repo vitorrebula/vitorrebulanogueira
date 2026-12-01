@@ -1,4 +1,4 @@
-import { ArrowUpRight, EnvelopeSimple, GithubLogo, LinkedinLogo } from '@phosphor-icons/react'
+import { ArrowUpRight, EnvelopeSimple, FileText, GithubLogo, LinkedinLogo } from '@phosphor-icons/react'
 import { contact } from '../lib/data'
 import { Reveal } from './ui/Reveal'
 import { MagneticButton } from './ui/MagneticButton'
@@ -23,8 +23,8 @@ export function Contact() {
 
         <Reveal delay={0.1}>
           <p className="mt-6 max-w-[52ch] text-base leading-relaxed text-muted md:text-lg">
-            Aberto a conversas sobre engenharia de software, produtos com IA aplicada ou times que
-            queiram elevar a qualidade técnica com autonomia e aprendizado contínuo.
+            Busco oportunidades como desenvolvedor full stack, backend, frontend ou em IA aplicada. Moro em Belo
+            Horizonte e avalio propostas em outras cidades.
           </p>
         </Reveal>
 
@@ -58,6 +58,26 @@ export function Contact() {
             >
               <GithubLogo size={16} />
               GitHub
+              <ArrowUpRight size={13} />
+            </MagneticButton>
+            <MagneticButton
+              href={contact.resumePt}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 rounded-full border border-line px-5 py-2.5 font-mono text-xs uppercase tracking-[0.15em] text-paper transition-colors hover:border-accent hover:text-accent"
+            >
+              <FileText size={16} />
+              Currículo
+              <ArrowUpRight size={13} />
+            </MagneticButton>
+            <MagneticButton
+              href={contact.resumeEn}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 rounded-full border border-line px-5 py-2.5 font-mono text-xs uppercase tracking-[0.15em] text-paper transition-colors hover:border-accent hover:text-accent"
+            >
+              <FileText size={16} />
+              Resume (EN)
               <ArrowUpRight size={13} />
             </MagneticButton>
           </div>

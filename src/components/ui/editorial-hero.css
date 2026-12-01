@@ -1,0 +1,323 @@
+/*
+ * Layout do EditorialHero. Cores e fontes vêm do @theme do site (src/index.css).
+ * --u é a unidade da composição larga: 1px quando ela tem 1072 x 640, e encolhe em telas baixas.
+ */
+.eh-wrap {
+  container-type: inline-size;
+}
+
+.eh-canvas {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.25rem;
+}
+
+/* ---------- Nome e retrato (telas menores) ---------- */
+
+.eh-figure {
+  position: relative;
+  width: min(92%, max(18rem, min(30rem, 85svh)));
+  aspect-ratio: 1;
+  margin-inline: auto;
+  container-type: size;
+}
+
+.eh-layer {
+  position: absolute;
+  inset: 0 -24px;
+  pointer-events: none;
+}
+
+.eh-name {
+  position: absolute;
+  font-weight: 700;
+  line-height: 0.8;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.eh-name-first {
+  --eh-size: 28cqw;
+  top: 0;
+  left: 24px;
+  font-size: var(--eh-size);
+}
+
+.eh-name-last {
+  --eh-size: 23.5cqw;
+  right: 24px;
+  bottom: 0;
+  font-size: var(--eh-size);
+}
+
+/* A máscara acompanha as maiúsculas: cada letra só aparece dentro da própria linha. */
+.eh-letter {
+  display: inline-block;
+  clip-path: inset(0.03em -0.25em 0 -0.25em);
+}
+
+.eh-portrait {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 90cqw;
+  max-width: none;
+  height: auto;
+  margin-left: -45cqw;
+  transform-origin: bottom;
+  /* A base da foto some no fundo em vez de terminar em linha reta. */
+  mask-image: linear-gradient(to bottom, #000 78%, transparent 98%);
+}
+
+/* ---------- Luz: contornos no nome e duotone no retrato ---------- */
+
+.eh-lens .eh-base {
+  mask-image: radial-gradient(
+    circle at calc(var(--eh-x) + 24px) var(--eh-y),
+    transparent calc(var(--eh-r) - 1px),
+    #000 var(--eh-r)
+  );
+}
+
+.eh-ink {
+  mask-image: radial-gradient(
+    circle at calc(var(--eh-x) + 24px) var(--eh-y),
+    #000 calc(var(--eh-r) - 1px),
+    transparent var(--eh-r)
+  );
+}
+
+.eh-ink .eh-name {
+  filter: url(#eh-outline);
+}
+
+.eh-ink .eh-portrait {
+  filter: url(#eh-duotone);
+}
+
+/* ---------- Composição larga ---------- */
+
+@media (min-width: 640px) and (max-width: 1199px) {
+  .eh-canvas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 640px) and (max-width: 699px) {
+  .eh-figure,
+  .eh-intro {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Tablet deitado e celular deitado: figura e apresentação lado a lado */
+@media (min-width: 700px) and (max-width: 1199px) {
+  .eh-intro {
+    align-self: center;
+  }
+}
+
+@media (min-width: 1200px) {
+  .eh-canvas {
+    --u: clamp(0.88px, (100svh - 16.25rem) / 640, 1px);
+    display: block;
+    height: calc(640 * var(--u));
+  }
+
+  .eh-figure {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    aspect-ratio: auto;
+  }
+
+  .eh-name-first {
+    --eh-size: calc(200 * var(--u));
+  }
+
+  .eh-name-last {
+    --eh-size: calc(174 * var(--u));
+  }
+
+  /* Centralizado no espaço entre a apresentação e a coluna da direita */
+  .eh-portrait {
+    left: 54.5%;
+    width: calc(570 * var(--u));
+    margin-left: calc(-285 * var(--u));
+  }
+
+  .eh-intro,
+  .eh-terminal,
+  .eh-projects {
+    position: absolute;
+  }
+
+  .eh-intro {
+    top: calc(190 * var(--u));
+    left: 0;
+    width: 25.5rem;
+  }
+
+  .eh-terminal,
+  .eh-projects {
+    right: 0;
+    width: 18rem;
+  }
+
+  .eh-terminal {
+    top: calc(6 * var(--u));
+  }
+
+  /* Ancorado acima de REBULA: sobe em telas baixas em vez de cobrir o nome. */
+  .eh-projects {
+    bottom: calc(154 * var(--u));
+  }
+}
+
+/* ---------- Livro 3D ---------- */
+
+.eh-book-frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 15rem;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+@media (min-width: 1200px) {
+  .eh-book-frame {
+    height: 13.5rem;
+  }
+}
+
+@media (min-width: 1200px) and (max-height: 860px) {
+  .eh-book-frame {
+    height: 12.25rem;
+  }
+}
+
+.eh-book-stage {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+}
+
+.eh-book-slot {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  perspective: 1100px;
+}
+
+.eh-book {
+  /* Aberto, o livro tem o dobro da largura: o limite em cqw o mantém dentro da moldura. */
+  --w: min(59cqh, 45cqw);
+  --h: calc(var(--w) * 1.39);
+  --t: 9cqh;
+  position: relative;
+  display: block;
+  width: var(--w);
+  height: var(--h);
+  transform-style: preserve-3d;
+}
+
+.eh-book > span,
+.eh-book-cover,
+.eh-book-front,
+.eh-book-inside {
+  position: absolute;
+  display: block;
+}
+
+.eh-book-back {
+  inset: 0;
+  border-radius: 2px;
+  background: var(--eh-spine);
+  transform: translateZ(calc(var(--t) / -2));
+}
+
+.eh-book-spine,
+.eh-book-edge {
+  top: 0;
+  left: calc(50% - var(--t) / 2);
+  width: var(--t);
+  height: 100%;
+}
+
+.eh-book-spine {
+  background: var(--eh-spine);
+  transform: rotateY(-90deg) translateZ(calc(var(--w) / 2));
+}
+
+.eh-book-edge {
+  top: 1.5%;
+  height: 97%;
+  background: repeating-linear-gradient(to right, #d6d6d2 0 1px, #f3f3f1 1px 3px);
+  transform: rotateY(90deg) translateZ(calc(var(--w) / 2 - 2px));
+}
+
+.eh-book-page {
+  inset: 1.5% 2px 1.5% 3px;
+  padding: 6cqh 5cqh;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-size: max(4.3cqh, 10px);
+  line-height: 1.35;
+  text-align: left;
+  transform: translateZ(calc(var(--t) / 2 - 1px));
+}
+
+.eh-book-hinge {
+  inset: 0;
+  transform: translateZ(calc(var(--t) / 2));
+  transform-style: preserve-3d;
+}
+
+.eh-book-cover {
+  inset: 0;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+}
+
+.eh-book-front,
+.eh-book-inside {
+  inset: 0;
+  overflow: hidden;
+  border-radius: 1px 3px 3px 1px;
+  backface-visibility: hidden;
+  text-align: left;
+}
+
+.eh-book-front {
+  padding: 5cqh;
+  background: var(--eh-cover);
+  color: var(--eh-type);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+}
+
+.eh-book-inside {
+  padding: 7cqh 5cqh;
+  background: var(--color-surface-2);
+  color: var(--color-paper);
+  transform: rotateY(180deg);
+}
+
+.eh-book-art {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 58%;
+}
+
+.eh-book-title {
+  position: relative;
+  display: block;
+  font-size: 5.9cqh;
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}

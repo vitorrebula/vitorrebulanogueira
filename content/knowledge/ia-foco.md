@@ -1,7 +1,7 @@
 # Foco do Vitor em IA aplicada
 
 ## Agentes de IA como prática de equipe
-Vitor fez parte da equipe que estabeleceu o uso de agentes de IA como prática padrão na LEVTY, sugerindo novas aplicações. Não é modismo: faz parte real do fluxo de entrega.
+Vitor implementou agentes de IA (Claude Code e Cursor) como prática padrão em um time de 20 a 25 pessoas na LEVTY. Eles são usados para escrita e revisão de código, geração de testes e code review inicial automatizado. A velocity média passou de cerca de 28 para cerca de 40 pontos por sprint.
 
 ## Revisão de código assistida por IA
 Usa IA para elevar a qualidade do código, não só a velocidade: revisão assistida como camada extra antes do merge.
@@ -10,10 +10,10 @@ Usa IA para elevar a qualidade do código, não só a velocidade: revisão assis
 Constrói pipelines de recuperação aumentada (RAG) e orquestração de agentes para automatizar tarefas complexas de negócio.
 
 ## Spec-Driven Development
-Especificações claras que guiam tanto humanos quanto agentes de IA. É a ponte entre engenharia de software sólida e IA aplicada de verdade.
+Especificações claras que guiam tanto humanos quanto agentes de IA. Vitor usa essa prática no desenvolvimento com agentes.
 
 ## Ferramentas de IA que o Vitor usa
-Vitor usa majoritariamente o Claude Code no dia a dia de desenvolvimento. Também já integrou aplicações com as APIs da Anthropic, do Gemini (Google) e da OpenAI.
+Vitor usa majoritariamente o Claude Code no dia a dia de desenvolvimento, além do Cursor. Também já integrou aplicações com as APIs da Anthropic, do Gemini (Google) e da OpenAI.
 
 ## Pipeline de IA com múltiplos agentes
 Vitor construiu um pipeline de IA multiagente que recebe um brief e incrementa um sistema existente com novos módulos. O fluxo imita um time de produto e engenharia: cada agente tem um papel distinto e usa o modelo de IA mais adequado para aquela etapa, com diferentes IAs conectadas entre si (Gemini e Claude).

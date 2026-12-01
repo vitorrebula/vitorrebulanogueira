@@ -1,10 +1,15 @@
+export type Highlight = {
+  title: string
+  description: string
+}
+
 export type Experience = {
   period: string
   years: string
   company: string
   role: string
   description: string
-  highlights: string[]
+  highlights: Highlight[]
   stack: string[]
   current?: boolean
 }
@@ -16,14 +21,30 @@ export const experiences: Experience[] = [
     company: 'LEVTY',
     role: 'Engenheiro de Software',
     description:
-      'Consultoria de implementação da plataforma SYDLE ONE, transformando fluxos jurídicos e comerciais manuais em um ecossistema digital integrado.',
+      'Consultoria de implementação da plataforma SYDLE ONE. Trabalho na digitalização de processos jurídicos, fiscais e comerciais.',
     highlights: [
-      'Traduziu requisitos de negócio em modelos BPMN e especificações técnicas para reestruturar processos jurídicos e comerciais.',
-      'Construiu uma camada de computação stateless sobre Elasticsearch, processando mais de 1M de registros para estimativas em tempo real de recuperação de ISSQN cruzando dados municipais e do Banco Central.',
-      'Desenvolveu middlewares orientados a eventos em JavaScript e integrações de pagamento via SFTP com o Itaú, automatizando o envio e recebimento de arquivos financeiros.',
-      'Parte ativa da equipe que estabeleceu o uso de agentes de IA como prática padrão do time, sugerindo novas aplicações e incorporando IA ao processo de desenvolvimento e à revisão de código.',
+      {
+        title: 'De cerca de 28 para cerca de 40 pontos por sprint.',
+        description:
+          'Implementei agentes de IA (Claude Code e Cursor) como prática padrão em um time de 20 a 25 pessoas, para escrever e revisar código, gerar testes e fazer o code review inicial automatizado.',
+      },
+      {
+        title: 'Triagem de notas fiscais automatizada.',
+        description:
+          'Construí e coloquei em produção um agente de IA que identifica o projeto e o centro de custo e faz a importação em integração com a SEFAZ/SEFIN. Antes, a triagem era manual.',
+      },
+      {
+        title: 'Estimativas de ISSQN sobre mais de 1 milhão de registros.',
+        description:
+          'Projetei uma camada stateless em tempo de consulta, com Elasticsearch como datastore de leitura, que cruza dados municipais e do Banco Central para estimar em tempo real a recuperação do imposto.',
+      },
+      {
+        title: 'Processos jurídicos e comerciais rastreáveis.',
+        description:
+          'Modelei em BPMN e reestruturei na SYDLE ONE fluxos que eram manuais, com middlewares e scripts de automação em JavaScript. Também integrei pagamentos com o Itaú via SFTP.',
+      },
     ],
-    stack: ['SYDLE ONE', 'JavaScript', 'Elasticsearch', 'BPMN', 'SFTP', 'IA aplicada'],
+    stack: ['SYDLE ONE', 'JavaScript', 'Elasticsearch', 'LangGraph', 'Gemini Flash', 'BPMN', 'SFTP'],
     current: true,
   },
   {
@@ -32,27 +53,49 @@ export const experiences: Experience[] = [
     company: 'Vetta Tecnologia S.A. (SMSGroup)',
     role: 'Estagiário de Engenharia de Software',
     description:
-      'Produtos de simulação industrial (Viridis Dynamics e Viridis Dispatch) para otimização de custos e produção de plantas industriais, com foco em sustentabilidade.',
+      'Viridis Dynamics e Viridis Dispatch, produtos de simulação que otimizam custo e produção em plantas industriais, com foco em sustentabilidade.',
     highlights: [
-      'Substituiu um modelo de monitoramento por polling a cada 5 segundos por comunicação em tempo real com WebSocket e Kafka.',
-      'Desenvolveu componentes reutilizáveis para as bibliotecas internas de design system da empresa.',
-      'Implementou funcionalidades end-to-end, incluindo validação visual de modelos de simulação com React Flow.',
+      {
+        title: 'Mais de 1 segundo a menos por requisição.',
+        description:
+          'Na principal tela de monitoramento, usada por 100% da base de clientes, substituí o polling a cada 5 segundos por comunicação em tempo real com WebSocket e Kafka.',
+      },
+      {
+        title: 'Cobertura de testes de 35% para mais de 80%.',
+        description: 'Resultado alcançado junto ao time, escrevendo testes unitários e de integração de forma contínua.',
+      },
+      {
+        title: 'Componentes usados em vários produtos.',
+        description:
+          'Construí componentes modulares em React e TypeScript para a biblioteca interna da empresa e desenvolvi a validação visual de modelos com React Flow.',
+      },
+      {
+        title: 'Manutenção e correção em produção.',
+        description:
+          'Mantive APIs, telas e integrações, incluindo código legado, e corrigi bugs com apoio de logs e consultas ao banco de dados.',
+      },
     ],
-    stack: ['React', 'TypeScript', 'Node.js', 'Kafka', 'PostgreSQL', 'RTL', 'Jest'],
+    stack: ['React', 'TypeScript', 'Node.js', 'Kafka', 'WebSocket', 'PostgreSQL', 'RTL', 'Jest'],
   },
   {
     period: 'Jul 2022 — Mai 2024',
     years: '1,10',
     company: 'Amitran Mudanças',
     role: 'Desenvolvedor Fullstack',
-    description:
-      'Primeira experiência profissional, unindo tecnologia e operação logística real ainda durante a faculdade.',
+    description: 'Meu primeiro trabalho na área, desenvolvendo software para a operação de uma empresa de mudanças.',
     highlights: [
-      'Desenvolveu um sistema de monitoramento de rotas que aumentou em 15% a reutilização de transportes.',
-      'Automatizou processos manuais de planejamento e agendamento logístico.',
-      'Traduziu necessidades operacionais complexas em soluções de software escaláveis.',
+      {
+        title: '15% mais reutilização de rotas.',
+        description:
+          'Desenvolvi de ponta a ponta um sistema de monitoramento de rotas, com APIs REST em Java, Spring Boot e MySQL e interface em React. O resultado foi a redução de custos e de viagens ociosas.',
+      },
+      {
+        title: 'Do papel e das planilhas para o sistema.',
+        description:
+          'Levantei as necessidades com logística, comercial e financeiro, digitalizei os processos e integrei o sistema ao rastreador dos caminhões, reduzindo as tarefas manuais da operação.',
+      },
     ],
-    stack: ['React', 'Styled Components', 'Spring Boot', 'Docker', 'MySQL'],
+    stack: ['React', 'Styled Components', 'Java', 'Spring Boot', 'Docker', 'MySQL'],
   },
 ]
 
@@ -64,23 +107,46 @@ export type SkillGroup = {
 export const skillGroups: SkillGroup[] = [
   {
     label: 'Frontend',
-    items: ['React', 'TypeScript', 'JavaScript', 'Styled Components', 'React Flow'],
+    items: [
+      'React', 'TypeScript', 'JavaScript', 'HTML', 'CSS', 'Tailwind CSS', 'Styled Components', 'Redux',
+      'Context API', 'React Flow', 'react-i18next', 'Interfaces responsivas', 'E-commerce',
+    ],
   },
   {
-    label: 'Backend',
-    items: ['Node.js', 'Java', 'Spring Boot', 'Python (básico)'],
+    label: 'Backend & APIs',
+    items: [
+      'Node.js', 'NestJS', 'Java', 'Spring Boot', 'Python', 'APIs REST', 'Integração de APIs',
+      'Autenticação JWT', 'Programação assíncrona',
+    ],
   },
   {
-    label: 'Dados & Mensageria',
-    items: ['PostgreSQL', 'MySQL', 'MongoDB', 'Elasticsearch', 'Kafka'],
+    label: 'Mensageria & Arquitetura',
+    items: [
+      'Kafka', 'RabbitMQ', 'WebSocket', 'Arquitetura orientada a eventos', 'Microsserviços', 'Clean Code',
+      'SOLID', 'Design Patterns',
+    ],
+  },
+  {
+    label: 'Bancos de dados',
+    items: ['PostgreSQL', 'MySQL', 'SQL', 'MongoDB', 'Elasticsearch', 'Prisma'],
   },
   {
     label: 'Infra & Qualidade',
-    items: ['Docker', 'Git', 'CI/CD', 'Jest', 'React Testing Library', 'Scrum/Kanban'],
+    items: [
+      'Docker', 'Git', 'Git Flow', 'CI/CD', 'AWS (básico)', 'Jest', 'React Testing Library', 'Code review',
+      'Scrum/Kanban',
+    ],
   },
   {
     label: 'IA aplicada',
-    items: ['LangChain', 'LangGraph', 'RAG', 'Engenharia de Prompt', 'APIs de LLMs', 'Spec-Driven Development'],
+    items: [
+      'Agentes de IA', 'LangChain', 'LangGraph', 'RAG', 'Claude Code', 'Cursor', 'Gemini', 'APIs de LLMs',
+      'Engenharia de Prompt', 'Spec-Driven Development', 'Testes e documentação com IA',
+    ],
+  },
+  {
+    label: 'Plataformas',
+    items: ['SYDLE ONE', 'BPMN'],
   },
 ]
 
@@ -88,45 +154,57 @@ export const aiPillars = [
   {
     title: 'Agentes como prática de equipe',
     description:
-      'Parte da equipe que estabeleceu o uso de agentes de IA como prática padrão na LEVTY, sugerindo novas aplicações — não como modismo, mas como parte real do fluxo de entrega.',
+      'Implementei Claude Code e Cursor como prática padrão em um time de 20 a 25 pessoas na LEVTY. A velocity média passou de cerca de 28 para cerca de 40 pontos por sprint.',
+  },
+  {
+    title: 'Agente de notas fiscais em produção',
+    description:
+      'Dois agentes orquestrados com LangGraph e Gemini Flash, conectados à base de dados e integrados à SEFAZ/SEFIN.',
   },
   {
     title: 'Revisão de código assistida',
-    description:
-      'Usa IA para elevar a qualidade do código, não só a velocidade: revisão assistida como camada extra antes do merge.',
+    description: 'A IA faz o code review inicial automatizado, como uma camada extra antes do merge.',
   },
   {
-    title: 'RAG e agentes com LangChain/LangGraph',
+    title: 'RAG no chat deste site',
     description:
-      'Constrói pipelines de recuperação aumentada e orquestração de agentes para automatizar tarefas complexas de negócio.',
+      'Responde sobre a minha carreira com Gemini Flash e RAG, com escopo restrito, limite de uso e proteções contra prompt injection.',
   },
   {
     title: 'Spec-Driven Development',
-    description:
-      'Especificações claras que guiam tanto humanos quanto agentes de IA — a ponte entre engenharia de software sólida e IA aplicada de verdade.',
+    description: 'O pedido vira user stories, depois arquitetura e só então código. As especificações guiam o time e os agentes.',
   },
+]
+
+export const pipelineSteps = [
+  { role: 'Analista', model: 'Gemini Flash', task: 'Enriquece o pedido com o contexto atual do sistema.' },
+  { role: 'Product Owner', model: 'Claude Haiku', task: 'Transforma o brief em user stories.' },
+  { role: 'Arquiteto', model: 'Claude Sonnet', task: 'Define a arquitetura do módulo a partir do que já existe.' },
+  { role: 'Desenvolvedor', model: 'Claude Opus', task: 'Implementa o módulo e corrige o que o QA reprovar.' },
+  { role: 'QA', task: 'Escreve e roda testes. O ciclo só termina quando todos passam.' },
+  { role: 'Validação final', model: 'Claude Sonnet', task: 'O PO testa o resultado no navegador com Playwright.' },
 ]
 
 export const beyondCode = [
   {
     title: 'Hackathons & projetos pessoais',
     description:
-      'Participa de hackathons e constrói projetos pessoais para explorar tecnologias novas fora do escopo do trabalho diário.',
+      'Participo de hackathons e desenvolvo projetos pessoais para explorar tecnologias novas fora do trabalho.',
   },
   {
     title: 'Mentoria',
     description:
-      'Ajuda estagiários e desenvolvedores menos experientes a crescer, compartilhando conhecimento e guiando através de problemas desafiadores.',
+      'Ajudo estagiários e desenvolvedores em início de carreira, compartilhando conhecimento e apoiando nos problemas mais difíceis.',
   },
   {
     title: 'Jiu-jitsu — faixa azul',
     description:
-      'Leva a mesma paixão por ensinar para o tatame: treina e ensina iniciantes, ajudando-os a evoluir e ganhar confiança.',
+      'Treino e ajudo a ensinar iniciantes, para que evoluam e ganhem confiança.',
   },
   {
-    title: 'Inglês fluente',
+    title: 'Inglês fluente (C1)',
     description:
-      'Já trabalhou em times 100% em inglês, com fluência tanto para conversas técnicas quanto para documentação.',
+      'Já trabalhei em times 100% em inglês, tanto em conversas técnicas quanto na documentação.',
   },
 ]
 
@@ -142,5 +220,7 @@ export const contact = {
   email: 'devrebula@gmail.com',
   linkedin: 'https://www.linkedin.com/in/vitor-rebula-nogueira-b80465260/',
   github: 'https://github.com/vitorrebula',
-  location: 'Brasil',
+  location: 'Belo Horizonte, MG',
+  resumePt: '/curriculo-vitor-rebula.pdf',
+  resumeEn: '/resume-vitor-rebula-en.pdf',
 }

@@ -16,7 +16,7 @@ export function Beyond() {
           label="Além do código"
           title="Curiosidade, ensino e faixa azul."
           align="right"
-          description="A mesma paixão por ensinar que aplico no trabalho, levo para o tatame — e para todo projeto pessoal que me tira da zona de conforto."
+          description="Gosto de ensinar no trabalho e no tatame. Também participo de hackathons e desenvolvo projetos pessoais."
         />
 
         <Reveal delay={0.1} className="mt-16">

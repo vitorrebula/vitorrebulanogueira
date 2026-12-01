@@ -11,7 +11,7 @@ export function Experience() {
           index="02"
           label="Trajetória"
           title="Da logística à IA aplicada."
-          description="Três empresas, uma escalada constante de complexidade técnica e responsabilidade — sempre traduzindo problemas de negócio em software."
+          description="Três empresas, em logística, simulação industrial e processos jurídicos e fiscais. Em cada uma, o que fiz e o resultado."
         />
 
         <div className="mt-20 space-y-0">
@@ -43,9 +43,11 @@ export function Experience() {
 
                   <ul className="mt-5 space-y-2.5">
                     {exp.highlights.map((h) => (
-                      <li key={h} className="flex gap-3 text-sm leading-relaxed text-muted">
+                      <li key={h.title} className="flex gap-3 text-sm leading-relaxed text-muted">
                         <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-muted-2" />
-                        <span>{h}</span>
+                        <span>
+                          <strong className="font-medium text-paper">{h.title}</strong> {h.description}
+                        </span>
                       </li>
                     ))}
                   </ul>

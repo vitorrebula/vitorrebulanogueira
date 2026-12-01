@@ -7,8 +7,8 @@ import { TerminalCard } from './TerminalCard'
 
 const STATS = [
   { value: '3+', label: 'anos de experiência' },
-  { value: '3', label: 'empresas, do fullstack à IA' },
-  { value: '1M+', label: 'registros processados no maior pipeline' },
+  { value: '28→40', label: 'pontos por sprint, em média aproximada do time' },
+  { value: '1M+', label: 'registros em estimativas em tempo real' },
 ]
 
 export function Hero() {
@@ -35,9 +35,9 @@ export function Hero() {
 
           <Reveal delay={0.1}>
             <p className="mt-7 max-w-[46ch] text-lg leading-relaxed text-muted md:text-xl">
-              Engenheiro de software que constrói produtos do backend ao frontend —
-              e usa <span className="text-paper">IA aplicada</span> como parte real do
-              processo de engenharia, não como modismo.
+              Engenheiro de software full stack. Desenvolvo APIs, integrações e interfaces com
+              Node.js, Java e React, e coloquei em produção um{' '}
+              <span className="text-paper">agente de IA</span> que faz a triagem de notas fiscais.
             </p>
           </Reveal>
 
