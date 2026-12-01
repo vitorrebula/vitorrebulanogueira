@@ -14,8 +14,25 @@
   --color-accent: #3ecf9e;
   --color-accent-dim: #2a9c78;
   --color-rose: #d97757;
+  --color-shade: rgb(0 0 0 / 0.6);
 
   --breakpoint-xs: 420px;
+}
+
+/* Tema claro: mesmos tokens, outra paleta. O verde escurece para manter o contraste em textos e botões. */
+html[data-theme='light'] {
+  color-scheme: light;
+  --color-ink: #f5f6f4;
+  --color-surface: #ffffff;
+  --color-surface-2: #eceeeb;
+  --color-line: #d3d7d2;
+  --color-paper: #131517;
+  --color-muted: #555a5e;
+  --color-muted-2: #686d71;
+  --color-accent: #0b7a58;
+  --color-accent-dim: #075c42;
+  --color-rose: #a8482a;
+  --color-shade: rgb(19 40 32 / 0.22);
 }
 
 html {

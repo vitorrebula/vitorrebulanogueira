@@ -1,15 +1,8 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { memo, useEffect, useState } from 'react'
+import { useContent } from '../lib/preferences'
 
 type Line = { prompt: string; output: string }
-
-const LINES: Line[] = [
-  { prompt: 'whoami', output: 'Vitor Rebula Nogueira' },
-  { prompt: 'role --current', output: 'Engenheiro de Software @ LEVTY' },
-  { prompt: 'stack --core', output: 'React · TypeScript · Node.js · Spring Boot' },
-  { prompt: 'focus --ai', output: 'LangChain · LangGraph · RAG · Spec-Driven Dev' },
-  { prompt: 'status', output: 'shipping · mentorando · faixa azul' },
-]
 
 const TYPE_SPEED = 34
 const HOLD_MS = 1500
@@ -50,10 +43,11 @@ function useTypewriter(lines: Line[]) {
 }
 
 function TerminalCardBase() {
-  const { current, typed } = useTypewriter(LINES)
+  const lines = useContent().hero.terminal
+  const { current, typed } = useTypewriter(lines)
 
   return (
-    <div className="relative rounded-2xl border border-line bg-surface/80 backdrop-blur-xl shadow-[0_30px_80px_-30px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.06)]">
+    <div className="relative rounded-2xl border border-line bg-surface/80 backdrop-blur-xl shadow-[0_30px_80px_-30px_var(--color-shade),inset_0_1px_0_rgba(255,255,255,0.06)]">
       <div className="flex items-center gap-2 border-b border-line px-5 py-3.5">
         <span className="h-2.5 w-2.5 rounded-full bg-[#5c5c62]" />
         <span className="h-2.5 w-2.5 rounded-full bg-[#5c5c62]" />
@@ -62,7 +56,7 @@ function TerminalCardBase() {
       </div>
 
       <div className="px-5 py-6 font-mono text-[13px] leading-7 sm:text-sm">
-        {LINES.slice(0, LINES.indexOf(current)).map((line) => (
+        {lines.slice(0, lines.indexOf(current)).map((line) => (
           <div key={line.prompt} className="text-muted-2">
             <span className="text-accent">➜ </span>
             {line.prompt}

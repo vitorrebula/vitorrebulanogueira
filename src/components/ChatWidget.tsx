@@ -1,19 +1,16 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { ChatCircleDots, EnvelopeSimple, HourglassMedium, PaperPlaneTilt, Warning, X } from '@phosphor-icons/react'
 import { useEffect, useRef, useState } from 'react'
-import { MAX_INPUT_CHARS, useChat, type ChatError } from '../hooks/useChat'
+import { MAX_INPUT_CHARS, useChat, type ChatErrorKind } from '../hooks/useChat'
 import { contact } from '../lib/data'
-
-const SUGGESTIONS = [
-  'Qual é a experiência atual do Vitor?',
-  'Quais tecnologias ele domina?',
-  'Como ele usa IA no trabalho?',
-]
+import { useContent, useLang } from '../lib/preferences'
 
 export function ChatWidget() {
+  const { chat } = useContent()
+  const lang = useLang()
   const [open, setOpen] = useState(false)
   const [input, setInput] = useState('')
-  const { messages, loading, error, send } = useChat()
+  const { messages, loading, error, send } = useChat(lang)
   const listRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -43,23 +40,23 @@ export function ChatWidget() {
         {open && (
           <motion.section
             role="dialog"
-            aria-label="Chat com o assistente do Vitor"
+            aria-label={chat.dialog}
             initial={{ opacity: 0, y: 16, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.97 }}
             transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-x-3 bottom-20 flex h-[min(34rem,calc(100dvh-7rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl shadow-black/60 sm:absolute sm:inset-x-auto sm:bottom-16 sm:right-0 sm:w-[24rem]"
+            className="fixed inset-x-3 bottom-20 flex h-[min(34rem,calc(100dvh-7rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl shadow-shade sm:absolute sm:inset-x-auto sm:bottom-16 sm:right-0 sm:w-[24rem]"
           >
             <header className="flex items-center justify-between border-b border-line px-4 py-3">
               <div>
-                <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-accent">Pergunte à IA</p>
-                <p className="text-sm text-muted">Assistente sobre o Vitor</p>
+                <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-accent">{chat.eyebrow}</p>
+                <p className="text-sm text-muted">{chat.title}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
                 className="p-1 text-muted transition-colors hover:text-paper"
-                aria-label="Fechar chat"
+                aria-label={chat.close}
               >
                 <X size={18} />
               </button>
@@ -67,8 +64,7 @@ export function ChatWidget() {
 
             <div ref={listRef} className="flex flex-1 flex-col gap-3 overflow-y-auto px-4 py-4" aria-live="polite">
               <Bubble role="assistant">
-                Oi! Sou uma IA que responde dúvidas sobre o Vitor: experiências, stack, formação e projetos. O que
-                você quer saber?
+                {chat.greeting}
               </Bubble>
 
               {messages.map((message, i) => (
@@ -79,7 +75,7 @@ export function ChatWidget() {
 
               {messages.length === 0 && (
                 <div className="mt-1 flex flex-col items-start gap-2">
-                  {SUGGESTIONS.map((suggestion) => (
+                  {chat.suggestions.map((suggestion) => (
                     <button
                       key={suggestion}
                       type="button"
@@ -107,21 +103,21 @@ export function ChatWidget() {
                 value={input}
                 onChange={(event) => setInput(event.target.value)}
                 maxLength={MAX_INPUT_CHARS}
-                placeholder="Pergunte sobre o Vitor..."
-                aria-label="Sua pergunta"
+                placeholder={chat.placeholder}
+                aria-label={chat.inputLabel}
                 className="min-w-0 flex-1 rounded-full border border-line bg-ink px-4 py-2 text-base text-paper placeholder:text-muted-2 focus:border-accent focus:outline-none sm:text-sm"
               />
               <button
                 type="submit"
                 disabled={loading || !input.trim()}
                 className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-ink transition-opacity disabled:opacity-40"
-                aria-label="Enviar pergunta"
+                aria-label={chat.send}
               >
                 <PaperPlaneTilt size={16} weight="fill" />
               </button>
             </form>
             <p className="px-4 pb-2 text-center font-mono text-[10px] uppercase tracking-[0.15em] text-muted-2">
-              Resposta gerada por IA · pode conter erros
+              {chat.disclaimer}
             </p>
           </motion.section>
         )}
@@ -130,7 +126,7 @@ export function ChatWidget() {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        aria-label={open ? 'Fechar chat' : 'Abrir chat com a IA'}
+        aria-label={open ? chat.close : chat.open}
         aria-expanded={open}
         className="relative flex size-14 items-center justify-center rounded-full bg-accent text-ink shadow-lg shadow-accent/20 transition-transform hover:scale-105 active:scale-95"
       >
@@ -154,8 +150,9 @@ function Bubble({ role, children }: { role: 'user' | 'assistant'; children: Reac
 }
 
 function TypingDots() {
+  const { chat } = useContent()
   return (
-    <span className="flex gap-1 py-1" aria-label="Digitando">
+    <span className="flex gap-1 py-1" aria-label={chat.typing}>
       {[0, 1, 2].map((i) => (
         <span
           key={i}
@@ -167,8 +164,10 @@ function TypingDots() {
   )
 }
 
-function ErrorNotice({ error }: { error: ChatError }) {
-  if (error.kind === 'unavailable') {
+function ErrorNotice({ error }: { error: ChatErrorKind }) {
+  const { chat } = useContent()
+
+  if (error === 'unavailable') {
     return (
       <motion.div
         role="alert"
@@ -179,19 +178,18 @@ function ErrorNotice({ error }: { error: ChatError }) {
       >
         <div className="mb-2 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-accent">
           <HourglassMedium size={16} weight="duotone" />
-          IA em pausa
+          {chat.pausedTitle}
         </div>
         <p className="text-sm leading-relaxed text-paper">
-          Este chat foi criado com o pacote gratuito do Gemini e uma base de conhecimento com dados do Vitor. Os
-          tokens gratuitos acabaram por agora, ou o serviço está sobrecarregado. Tente novamente mais tarde.
+          {chat.pausedText}
         </p>
-        <p className="mt-2 text-xs text-muted">Enquanto isso, fale direto com ele:</p>
+        <p className="mt-2 text-xs text-muted">{chat.pausedContact}</p>
         <div className="mt-2 flex flex-wrap gap-2">
           <a
             href={`mailto:${contact.email}`}
             className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-xs text-paper transition-colors hover:border-accent hover:text-accent"
           >
-            <EnvelopeSimple size={14} /> E-mail
+            <EnvelopeSimple size={14} /> {chat.email}
           </a>
           <a
             href={contact.linkedin}
@@ -212,7 +210,7 @@ function ErrorNotice({ error }: { error: ChatError }) {
       className="flex items-start gap-2 rounded-lg border border-rose/40 bg-rose/10 px-3 py-2 text-xs text-rose"
     >
       <Warning size={14} className="mt-px shrink-0" />
-      {error.message}
+      {chat.errors[error]}
     </p>
   )
 }

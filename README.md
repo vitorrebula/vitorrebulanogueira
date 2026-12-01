@@ -31,5 +31,7 @@ npm run preview
 ## Estrutura
 
 - `src/components/` — seções da página (Hero, About, Experience, AIFocus, Skills, Beyond, Contact) e primitives de UI reutilizáveis em `ui/`.
-- `src/lib/data.ts` — todo o conteúdo textual (experiências, skills, pilares de IA, contato), separado da apresentação.
+- `src/content/pt.ts` e `src/content/en.ts` — todos os textos do site, em português e inglês. Ao mudar um, atualize o outro.
+- `src/lib/data.ts` — dados iguais nos dois idiomas (links, fotos, stacks).
+- `src/lib/preferences.ts` e `public/preferences.js` — tema (escuro/claro) e idioma, salvos no navegador. O segundo aplica a escolha antes da primeira pintura.
 - `src/hooks/useActiveSection.ts` — scroll-spy da navegação.

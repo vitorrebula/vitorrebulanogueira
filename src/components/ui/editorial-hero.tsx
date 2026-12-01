@@ -27,6 +27,8 @@ export type HeroProject = {
   colors: { cover: string; type: string; spine: string }
 }
 
+type BookLabels = { open: string; close: string; link: string }
+
 export type TerminalLine = { prompt: string; output: string }
 
 type EditorialHeroProps = {
@@ -37,6 +39,8 @@ type EditorialHeroProps = {
   terminal: { title: string; lines: TerminalLine[] }
   projects: HeroProject[]
   projectsHref: string
+  /** Textos do livro para leitores de tela. */
+  labels: BookLabels
   /** A entrada espera este sinal (aqui, o fim do loader). */
   started: boolean
   /** Apresentação e botões. */
@@ -78,6 +82,7 @@ export function EditorialHero({
   terminal,
   projects,
   projectsHref,
+  labels,
   started,
   children,
 }: EditorialHeroProps) {
@@ -232,7 +237,12 @@ export function EditorialHero({
           <TypedTerminal {...terminal} running={started && onScreen} />
         </FadeIn>
         <FadeIn className="eh-projects" delay={1} started={started}>
-          <ProjectBooks projects={projects} href={projectsHref} running={started && onScreen} />
+          <ProjectBooks
+            projects={projects}
+            href={projectsHref}
+            labels={labels}
+            running={started && onScreen}
+          />
         </FadeIn>
       </motion.div>
     </div>
@@ -375,7 +385,7 @@ function TypedTerminal({ title, lines, running }: { title: string; lines: Termin
   }, [running, reduced, typed, index, line, lines.length])
 
   return (
-    <div className="rounded-2xl border border-line bg-surface/80 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-xl">
+    <div className="rounded-2xl border border-line bg-surface/80 shadow-[0_30px_80px_-30px_var(--color-shade),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-xl">
       <div className="flex items-center gap-2 border-b border-line px-5 py-3">
         {[0, 1, 2].map((dot) => (
           <span key={dot} className="h-2.5 w-2.5 rounded-full bg-[#5c5c62]" />
@@ -402,7 +412,17 @@ function TypedTerminal({ title, lines, running }: { title: string; lines: Termin
 }
 
 /** Um projeto por vez em um livro 3D. O clique abre; o seguinte fecha e traz o próximo. */
-function ProjectBooks({ projects, href, running }: { projects: HeroProject[]; href: string; running: boolean }) {
+function ProjectBooks({
+  projects,
+  href,
+  labels,
+  running,
+}: {
+  projects: HeroProject[]
+  href: string
+  labels: BookLabels
+  running: boolean
+}) {
   const [index, setIndex] = useState(0)
   const [open, setOpen] = useState(false)
   const [held, setHeld] = useState(false)
@@ -488,7 +508,7 @@ function ProjectBooks({ projects, href, running }: { projects: HeroProject[]; hr
       <button
         type="button"
         aria-expanded={open}
-        aria-label={`${open ? 'Fechar e ver o próximo projeto' : 'Abrir projeto'}: ${project.title}`}
+        aria-label={`${open ? labels.close : labels.open}: ${project.title}`}
         className="eh-book-frame rounded-2xl border border-line bg-surface/60 transition-colors hover:border-accent/60"
         onPointerEnter={() => {
           setHeld(true)
@@ -543,7 +563,7 @@ function ProjectBooks({ projects, href, running }: { projects: HeroProject[]; hr
         </div>
         <a
           href={href}
-          aria-label="Ver os projetos na trajetória"
+          aria-label={labels.link}
           className="flex size-10 shrink-0 items-center justify-center rounded-full border border-line text-paper transition-colors hover:border-accent hover:text-accent"
         >
           <ArrowUpRight size={16} weight="bold" />

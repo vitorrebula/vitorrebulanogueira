@@ -3,22 +3,18 @@ import { List, X } from '@phosphor-icons/react'
 import { useEffect, useState } from 'react'
 import { useActiveSection } from '../hooks/useActiveSection'
 import { contact } from '../lib/data'
+import { useContent } from '../lib/preferences'
+import { PreferenceToggles } from './PreferenceToggles'
 import { MagneticButton } from './ui/MagneticButton'
 
-const NAV_ITEMS = [
-  { id: 'sobre', label: 'Sobre' },
-  { id: 'trajetoria', label: 'Trajetória' },
-  { id: 'ia', label: 'IA aplicada' },
-  { id: 'skills', label: 'Stack' },
-  { id: 'alem', label: 'Além do código' },
-  { id: 'contato', label: 'Contato' },
-]
+const SECTION_IDS = ['sobre', 'trajetoria', 'ia', 'skills', 'alem', 'contato'] as const
 
 export function Navbar() {
+  const { nav } = useContent()
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
   const { scrollY } = useScroll()
-  const active = useActiveSection(NAV_ITEMS.map((item) => item.id))
+  const active = useActiveSection(SECTION_IDS)
 
   useMotionValueEvent(scrollY, 'change', (latest) => {
     setScrolled(latest > 24)
@@ -55,18 +51,18 @@ export function Navbar() {
             VR<span className="text-accent">.</span>dev
           </a>
 
-          <ul className="hidden items-center gap-8 md:flex">
-            {NAV_ITEMS.map((item) => (
-              <li key={item.id}>
+          <ul className="hidden items-center gap-6 lg:flex xl:gap-8">
+            {SECTION_IDS.map((id) => (
+              <li key={id}>
                 <button
                   type="button"
-                  onClick={() => handleNavigate(item.id)}
+                  onClick={() => handleNavigate(id)}
                   className={`relative font-mono text-xs uppercase tracking-[0.15em] transition-colors ${
-                    active === item.id ? 'text-paper' : 'text-muted hover:text-paper'
+                    active === id ? 'text-paper' : 'text-muted hover:text-paper'
                   }`}
                 >
-                  {item.label}
-                  {active === item.id && (
+                  {nav.sections[id]}
+                  {active === id && (
                     <motion.span
                       layoutId="nav-active"
                       className="absolute -bottom-2 left-0 right-0 h-px bg-accent"
@@ -78,21 +74,25 @@ export function Navbar() {
             ))}
           </ul>
 
-          <MagneticButton
-            onClick={() => handleNavigate('contato')}
-            className="hidden rounded-full border border-line px-5 py-2 font-mono text-xs uppercase tracking-[0.15em] text-paper transition-colors hover:border-accent hover:text-accent md:inline-flex"
-          >
-            Vamos conversar
-          </MagneticButton>
+          <div className="flex items-center gap-3">
+            <PreferenceToggles />
 
-          <button
-            type="button"
-            onClick={() => setOpen((v) => !v)}
-            className="-mr-2 p-2 text-paper md:hidden"
-            aria-label={open ? 'Fechar menu' : 'Abrir menu'}
-          >
-            {open ? <X size={22} /> : <List size={22} />}
-          </button>
+            <MagneticButton
+              onClick={() => handleNavigate('contato')}
+              className="hidden rounded-full border border-line px-5 py-2 font-mono text-xs uppercase tracking-[0.15em] text-paper transition-colors hover:border-accent hover:text-accent xl:inline-flex"
+            >
+              {nav.cta}
+            </MagneticButton>
+
+            <button
+              type="button"
+              onClick={() => setOpen((v) => !v)}
+              className="-mr-2 p-2 text-paper lg:hidden"
+              aria-label={open ? nav.closeMenu : nav.openMenu}
+            >
+              {open ? <X size={22} /> : <List size={22} />}
+            </button>
+          </div>
         </nav>
       </header>
 
@@ -103,12 +103,12 @@ export function Navbar() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-ink px-6 pb-8 pt-24 md:hidden"
+            className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-ink px-6 pb-8 pt-24 lg:hidden"
           >
             <ul className="flex flex-col gap-1">
-              {NAV_ITEMS.map((item, i) => (
+              {SECTION_IDS.map((id, i) => (
                 <motion.li
-                  key={item.id}
+                  key={id}
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.04, duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
@@ -116,12 +116,12 @@ export function Navbar() {
                 >
                   <button
                     type="button"
-                    onClick={() => handleNavigate(item.id)}
+                    onClick={() => handleNavigate(id)}
                     className={`w-full py-5 text-left font-mono text-2xl tracking-tight ${
-                      active === item.id ? 'text-accent' : 'text-paper'
+                      active === id ? 'text-accent' : 'text-paper'
                     }`}
                   >
-                    {item.label}
+                    {nav.sections[id]}
                   </button>
                 </motion.li>
               ))}
@@ -130,11 +130,11 @@ export function Navbar() {
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: NAV_ITEMS.length * 0.04, duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ delay: SECTION_IDS.length * 0.04, duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
               className="mt-auto flex flex-col gap-1 pt-10 font-mono text-[11px] uppercase tracking-[0.2em] text-muted-2"
             >
               <span>{contact.email}</span>
-              <span>PUC Minas · Eng. de Software · 2027/1</span>
+              <span>{nav.education}</span>
             </motion.div>
           </motion.div>
         )}

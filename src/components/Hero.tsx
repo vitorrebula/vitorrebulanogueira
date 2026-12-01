@@ -1,17 +1,14 @@
 import { ArrowDown, ArrowUpRight } from '@phosphor-icons/react'
 import { motion } from 'framer-motion'
+import { useContent } from '../lib/preferences'
 import { AmbientGlow } from './ui/AmbientGlow'
 import { MagneticButton } from './ui/MagneticButton'
 import { Reveal } from './ui/Reveal'
 import { TerminalCard } from './TerminalCard'
 
-const STATS = [
-  { value: '3+', label: 'anos de experiência' },
-  { value: '28→40', label: 'pontos por sprint, em média aproximada do time' },
-  { value: '1M+', label: 'registros em estimativas em tempo real' },
-]
-
 export function Hero() {
+  const { hero, nav } = useContent()
+
   return (
     <section className="relative flex min-h-[100dvh] items-start overflow-hidden border-b border-line pt-28 lg:items-center lg:pt-24" id="top">
       <AmbientGlow />
@@ -21,7 +18,7 @@ export function Hero() {
           <Reveal>
             <span className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.2em] text-muted">
               <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-              Disponível para novos desafios
+              {hero.badge}
             </span>
           </Reveal>
 
@@ -35,9 +32,9 @@ export function Hero() {
 
           <Reveal delay={0.1}>
             <p className="mt-7 max-w-[46ch] text-lg leading-relaxed text-muted md:text-xl">
-              Engenheiro de software full stack. Desenvolvo APIs, integrações e interfaces com
-              Node.js, Java e React, e coloquei em produção um{' '}
-              <span className="text-paper">agente de IA</span> que faz a triagem de notas fiscais.
+              {hero.intro.before}
+              <span className="text-paper">{hero.intro.strong}</span>
+              {hero.intro.after}
             </p>
           </Reveal>
 
@@ -47,14 +44,14 @@ export function Hero() {
                 onClick={() => document.getElementById('trajetoria')?.scrollIntoView({ behavior: 'smooth' })}
                 className="inline-flex items-center gap-2 rounded-full bg-paper px-6 py-3 font-mono text-xs uppercase tracking-[0.15em] text-ink transition-transform"
               >
-                Ver trajetória
+                {hero.viewExperience}
                 <ArrowDown size={14} weight="bold" />
               </MagneticButton>
               <MagneticButton
                 onClick={() => document.getElementById('contato')?.scrollIntoView({ behavior: 'smooth' })}
                 className="inline-flex items-center gap-2 rounded-full border border-line px-6 py-3 font-mono text-xs uppercase tracking-[0.15em] text-paper transition-colors hover:border-accent hover:text-accent"
               >
-                Entrar em contato
+                {hero.getInTouch}
                 <ArrowUpRight size={14} weight="bold" />
               </MagneticButton>
             </div>
@@ -62,8 +59,8 @@ export function Hero() {
 
           <Reveal delay={0.2}>
             <dl className="mt-16 grid max-w-lg grid-cols-3 gap-6 border-t border-line pt-8">
-              {STATS.map((stat) => (
-                <div key={stat.label}>
+              {hero.stats.map((stat, i) => (
+                <div key={i}>
                   <dt className="sr-only">{stat.label}</dt>
                   <dd className="font-mono text-2xl font-medium text-paper md:text-3xl">{stat.value}</dd>
                   <dd className="mt-1.5 text-xs leading-snug text-muted-2">{stat.label}</dd>
@@ -99,7 +96,7 @@ export function Hero() {
       </div>
 
       <Reveal delay={0.4} className="absolute bottom-8 left-6 hidden font-mono text-[11px] uppercase tracking-[0.2em] text-muted-2 md:left-10 md:block">
-        PUC Minas · Eng. de Software · 2027/1
+        {nav.education}
       </Reveal>
     </section>
   )

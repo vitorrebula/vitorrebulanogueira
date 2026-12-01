@@ -1,21 +1,23 @@
 import { motion } from 'framer-motion'
-import { experiences } from '../lib/data'
+import { useContent } from '../lib/preferences'
 import { Reveal } from './ui/Reveal'
 import { SectionHeading } from './ui/SectionHeading'
 
 export function Experience() {
+  const { experience, nav } = useContent()
+
   return (
     <section id="trajetoria" className="relative border-b border-line py-28 md:py-36">
       <div className="mx-auto max-w-7xl px-6 md:px-10">
         <SectionHeading
           index="02"
-          label="Trajetória"
-          title="Da logística à IA aplicada."
-          description="Três empresas, em logística, simulação industrial e processos jurídicos e fiscais. Em cada uma, o que fiz e o resultado."
+          label={nav.sections.trajetoria}
+          title={experience.title}
+          description={experience.description}
         />
 
         <div className="mt-20 space-y-0">
-          {experiences.map((exp, i) => (
+          {experience.items.map((exp, i) => (
             <Reveal key={exp.company} delay={i * 0.05}>
               <div className="grid grid-cols-1 gap-6 border-t border-line py-10 md:grid-cols-[200px_1fr] md:gap-10 lg:grid-cols-[220px_1fr]">
                 <div className="flex items-start gap-3 md:flex-col md:gap-2">
@@ -27,7 +29,7 @@ export function Experience() {
                         animate={{ opacity: [1, 0.3, 1] }}
                         transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
                       />
-                      Atual
+                      {experience.current}
                     </span>
                   )}
                 </div>
@@ -42,8 +44,8 @@ export function Experience() {
                   </p>
 
                   <ul className="mt-5 space-y-2.5">
-                    {exp.highlights.map((h) => (
-                      <li key={h.title} className="flex gap-3 text-sm leading-relaxed text-muted">
+                    {exp.highlights.map((h, j) => (
+                      <li key={j} className="flex gap-3 text-sm leading-relaxed text-muted">
                         <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-muted-2" />
                         <span>
                           <strong className="font-medium text-paper">{h.title}</strong> {h.description}

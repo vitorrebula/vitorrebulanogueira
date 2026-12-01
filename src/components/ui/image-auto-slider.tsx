@@ -2,10 +2,11 @@ import { motion } from 'framer-motion'
 
 type ImageAutoSliderProps = {
   images: string[]
+  alt: string
   duration?: number
 }
 
-export function ImageAutoSlider({ images, duration = 28 }: ImageAutoSliderProps) {
+export function ImageAutoSlider({ images, alt, duration = 28 }: ImageAutoSliderProps) {
   const sequence = [...images, ...images]
 
   return (
@@ -22,7 +23,7 @@ export function ImageAutoSlider({ images, duration = 28 }: ImageAutoSliderProps)
           >
             <img
               src={src}
-              alt={`Foto ${(i % images.length) + 1}`}
+              alt={`${alt} ${(i % images.length) + 1}`}
               loading="lazy"
               className="h-full w-full object-cover transition duration-300 ease-out group-hover:scale-105 group-hover:brightness-110"
             />

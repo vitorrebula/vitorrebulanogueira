@@ -71,6 +71,14 @@
   mask-image: linear-gradient(to bottom, #000 78%, transparent 98%);
 }
 
+/* No fundo claro, a camiseta preta aparece: some antes, também nas laterais, e deixa o sobrenome legível. */
+[data-theme='light'] .eh-portrait {
+  mask-image:
+    linear-gradient(to bottom, #000 64%, transparent 86%),
+    linear-gradient(to right, transparent 4%, #000 30%, #000 70%, transparent 96%);
+  mask-composite: intersect;
+}
+
 /* ---------- Luz: contornos no nome e duotone no retrato ---------- */
 
 .eh-lens .eh-base {
@@ -214,6 +222,12 @@
 }
 
 .eh-book {
+  /* O livro é um objeto com cores próprias: não muda com o tema. */
+  --color-ink: #0a0a0c;
+  --color-surface-2: #17171b;
+  --color-paper: #f3f3f1;
+  --color-accent: #3ecf9e;
+  --color-accent-dim: #2a9c78;
   /* Aberto, o livro tem o dobro da largura: o limite em cqw o mantém dentro da moldura. */
   --w: min(59cqh, 45cqw);
   --h: calc(var(--w) * 1.39);
